@@ -19,20 +19,19 @@ export function useScheduler(options: UseSchedulerOptions = {}) {
 
     const dataStore = useScheduleDataStore()
 
-    const timeSlots = computed(() => {
+    const generateTimeSlots = () => {
         const slots: string[] = []
         let current = startHour * 60
         const end = endHour * 60
-
         while (current < end) {
             const hours = Math.floor(current / 60).toString().padStart(2, '0')
             const minutes = (current % 60).toString().padStart(2, '0')
             slots.push(`${hours}:${minutes}`)
             current += slotLengthMinutes
         }
-
+        console.log("Generated time slots: ", slots)
         return slots
-    })
+    }
 
     function getWeightedTaskForEmployee(employee: Employee): Task | null | undefined {
         const available = dataStore.getTasksForRole(employee.role)
@@ -48,27 +47,38 @@ export function useScheduler(options: UseSchedulerOptions = {}) {
         return weighted[index]
     }
 
+    function createSlot(employee: Employee): Task | null {
+        const task = getWeightedTaskForEmployee(employee)
+        if (!task)
+            return null
+        return task
+    }
+
+
     function generateDailySchedule(): DailySchedule {
         const schedule: ScheduleSlot[] = []
-
-        for (const time of timeSlots.value) {
-            for (const employee of dataStore.employees) {
-                const task = getWeightedTaskForEmployee(employee)
-                if (!task) continue
-
-                schedule.push({
-                    time,
-                    employeeId: employee.id,
-                    taskId: task.id
-                })
-            }
-        }
-
+        const timeSlots = generateTimeSlots()
+        timeSlots.forEach(time => {
+            dataStore.employees.forEach(employee => {
+                const t = createSlot(employee)
+                if (t) {
+                    if (schedule.some(s => s.time === time)) {
+                        const slot = schedule.find(s => s.time === time)
+                        slot?.tasks.push({ employeeId: employee.id, taskId: t.id })
+                    } else {
+                        schedule.push({
+                            time,
+                            tasks: [{ employeeId: employee.id, taskId: t.id }],
+                        })
+                    }
+                }
+            })
+        })
         return schedule
     }
 
     return {
-        timeSlots,
+        // generateTimeSlots,
         generateDailySchedule
     }
 }

@@ -16,18 +16,9 @@ const dataStore = useScheduleDataStore()
 function generate() {
     const schedule = scheduler.generateDailySchedule()
     scheduleStore.setSchedule(schedule)
+    console.log(schedule)
 }
 
-const groupedByTime = computed(() => {
-    const map = new Map<string, typeof scheduleStore.dailySchedule>()
-    for (const slot of scheduleStore.dailySchedule) {
-        if (!map.has(slot.time)) {
-            map.set(slot.time, [])
-        }
-        map.get(slot.time)!.push(slot)
-    }
-    return Array.from(map.entries()).sort(([a], [b]) => a.localeCompare(b))
-})
 </script>
 
 <template>
@@ -35,28 +26,51 @@ const groupedByTime = computed(() => {
         <button @click="generate">
             Generera schema
         </button>
+        <table class="schedule-table">
+            <thead>
+                <tr>
+                    <th>Anställd</th>
+                    <th v-for="slot in scheduleStore.dailySchedule" :key="slot.time">
+                        {{ slot.time }}
+                    </th>
+                </tr>
+            </thead>
 
-        <div v-if="groupedByTime.length">
-            <div v-for="[time, slots] in groupedByTime" :key="time" class="time-row">
-                <h3>{{ time }}</h3>
-                <ul>
-                    <li v-for="slot in slots" :key="slot.employeeId + slot.time">
-                        {{
-                            dataStore.getEmployeeById(slot.employeeId)?.name
-                        }}
-                        :
-                        {{
-                            dataStore.getTaskById(slot.taskId)?.name
-                        }}
-                    </li>
-                </ul>
-            </div>
-        </div>
+            <tbody>
+                <tr v-for="(employee, index) in dataStore.employees" :key="employee.id">
+                    <td :class="'row'">({{ employee.role }}) {{ dataStore.getEmployeeById(employee.id)?.name }}</td>
+                    <td v-for="slot in scheduleStore.dailySchedule" :key="slot.time">
+                        <div v-for="task in slot.tasks" :key="task.taskId" :style="{ backgroundColor: dataStore.getTaskById(task.taskId)?.color }">
+                            <span v-if="task.employeeId === employee.id">
+                                {{ dataStore.getTaskById(task.taskId)?.name }}
+                            </span>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
     </div>
 </template>
 
 <style scoped>
 .time-row {
     margin-bottom: 1rem;
+}
+
+.row {
+    display: flex;
+    gap: 1rem;
+    flex-flow: row nowrap;
+    flex: 1;
+}
+
+td {
+    border: 1px solid black;
+    padding: 0.5rem;
+    text-align: center;
+}
+td{
+    padding: 0;
+    height: fit-content;
 }
 </style>

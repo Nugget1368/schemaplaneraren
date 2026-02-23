@@ -11,10 +11,10 @@ export const useScheduleDataStore = defineStore('scheduleData', {
             { id: 3, name: 'David', role: Role.Logistic }
         ] as Employee[],
         tasks: [
-            { id: 0, name: 'Kassa', allowedRoles: [Role.Fastis, Role.Sekond, Role.Guide], probability: 0.3 },
-            { id: 1, name: 'Insläpp', allowedRoles: [Role.Logistic, Role.Guide], probability: 0.6 },
-            { id: 2, name: 'Huset', allowedRoles: [Role.Logistic, Role.Logistic], probability: 0.5 },
-            { id: 3, name: 'Garderob', allowedRoles: [Role.Logistic, Role.Guide], probability: 0.4 }
+            { id: 0, name: 'Kassa', allowedRoles: [Role.Fastis, Role.Sekond, Role.Guide], probability: 0.3, color: '#D3D3D3' },
+            { id: 1, name: 'Insläpp', allowedRoles: [Role.Logistic, Role.Guide], probability: 0.6, color: '#DFFF00 ' },
+            { id: 2, name: 'Huset', allowedRoles: [Role.Logistic, Role.Logistic], probability: 0.5, color: '#DFFF00 ' },
+            { id: 3, name: 'Garderob', allowedRoles: [Role.Logistic, Role.Guide], probability: 0.4, color: '#FF5C00 ' }
         ] as Task[]
     }),
     getters: {

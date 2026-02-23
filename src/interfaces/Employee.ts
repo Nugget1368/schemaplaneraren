@@ -16,4 +16,5 @@ export interface Task {
     name: string;
     allowedRoles: Role[] | 'all';
     probability: number;
+    color: string;
 }
