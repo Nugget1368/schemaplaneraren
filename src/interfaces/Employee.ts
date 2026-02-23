@@ -1,4 +1,4 @@
-enum Role{
+export enum Role{
     Fastis = 'fastis',
     Sekond = 'sekond',
     Guide = 'guide',

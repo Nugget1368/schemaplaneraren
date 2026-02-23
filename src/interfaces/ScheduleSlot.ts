@@ -3,3 +3,5 @@ export interface ScheduleSlot {
     employeeId: number
     taskId: number
 }
+
+export type DailySchedule = ScheduleSlot[]
